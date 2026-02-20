@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【企鹅物流】大帝龙门巡演2026 - 内部终端</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --pl-yellow: #ffc107;
+            --pl-black: #1a1a1a;
+            --pl-red: #ff4757;
+            --pl-gray: #2a2a2a;
+            --pl-green: #4cd137;
+        }
+
+        body {
+            background-color: var(--pl-black);
+            color: white;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            width: 100%; background: var(--pl-yellow); color: black;
+            padding: 12px 0; text-align: center; font-weight: bold;
+            letter-spacing: 2px; box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+            z-index: 10;
+        }
+
+        /* 登录界面 */
+        #login-section {
+            margin-top: 80px; background: var(--pl-gray); padding: 40px;
+            border-radius: 15px; border: 1px solid #444; width: 320px;
+            text-align: center; box-shadow: 0 0 30px rgba(0,0,0,0.8); z-index: 5;
+        }
+
+        .input-group { margin-bottom: 25px; text-align: left; }
+        .input-group label { display: block; font-size: 0.8rem; color: var(--pl-yellow); margin-bottom: 8px; }
+        input[type="text"] {
+            width: 100%; padding: 12px; background: #111; border: 1px solid #444;
+            color: white; border-radius: 4px; box-sizing: border-box; font-size: 1rem;
+        }
+
+        .btn-enter {
+            background: var(--pl-yellow); color: black; border: none; padding: 12px;
+            width: 100%; font-weight: bold; cursor: pointer; border-radius: 4px;
+        }
+
+        /* 主界面 */
+        #main-section { display: none; flex-direction: column; align-items: center; width: 100%; animation: fadeIn 0.8s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .ticket-card {
+            background: var(--pl-gray); border: 2px solid var(--pl-yellow);
+            border-radius: 15px; padding: 25px; width: 90%; max-width: 500px;
+            margin-top: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 5;
+        }
+
+        .option {
+            background: #333; border: 1px solid #444; padding: 15px;
+            border-radius: 8px; cursor: pointer; display: flex;
+            justify-content: space-between; align-items: center; margin-bottom: 12px;
+        }
+        .option.active { border-color: var(--pl-yellow); background: rgba(255, 193, 7, 0.1); }
+        .price { font-size: 0.9rem; color: var(--pl-yellow); }
+
+        #countdown { font-size: 2rem; color: var(--pl-yellow); margin: 20px 0; text-align: center; font-weight: bold; }
+        .btn-buy {
+            background: var(--pl-yellow); color: black; border: none; padding: 15px;
+            font-size: 1.2rem; font-weight: bold; cursor: pointer; border-radius: 5px; width: 100%;
+        }
+
+        /* 通用弹窗样式 */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.92); backdrop-filter: blur(8px);
+            z-index: 1000; justify-content: center; align-items: center; flex-direction: column;
+        }
+
+        /* 成功票据截图区 */
+        #capture-area {
+            width: 350px; background: #1a1a1a; color: white;
+            border: 2px solid var(--pl-yellow); border-radius: 4px;
+            position: relative; overflow: hidden;
+        }
+
+        .t-header { background: var(--pl-yellow); color: black; padding: 15px; text-align: center; font-weight: 900; letter-spacing: 2px; }
+        .t-body { padding: 30px 20px; border-bottom: 1px dashed var(--pl-yellow); }
+        .t-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.9rem; }
+        .t-label { color: #888; text-transform: uppercase; }
+        .t-val { color: var(--pl-yellow); font-weight: bold; }
+        .t-seat { font-size: 1.3rem; text-align: center; margin-top: 20px; border: 1px solid #444; padding: 15px; color: white; font-weight: bold; }
+        .t-footer { padding: 15px; text-align: center; font-size: 0.7rem; color: #555; background: #111; }
+
+        /* 失败界面样式 */
+        .fail-card {
+            width: 320px; background: #2a2a2a; border: 2px solid var(--pl-red);
+            border-radius: 12px; padding: 30px; text-align: center;
+            box-shadow: 0 0 30px rgba(255, 71, 87, 0.4);
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+        
+        .fail-icon { font-size: 50px; color: var(--pl-red); margin-bottom: 15px; }
+        .fail-title { color: var(--pl-red); font-size: 1.5rem; font-weight: bold; margin-bottom: 10px; }
+        .fail-msg { font-size: 0.9rem; color: #ccc; line-height: 1.6; margin-bottom: 25px; }
+
+        .controls { margin-top: 20px; display: flex; gap: 10px; }
+        .btn-dl { background: var(--pl-green); color: black; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-retry { background: var(--pl-red); color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-exit { background: #444; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; }
+
+        .danmaku { position: fixed; white-space: nowrap; opacity: 0.25; pointer-events: none; z-index: 1; color: white; font-weight: bold; }
+        footer { margin-top: auto; padding: 30px 0; font-size: 0.8rem; color: #555; text-align: center; }
+    </style>
+</head>
+<body>
+
+<header>PENGUIN LOGISTICS TICKETING TERMINAL v9.0</header>
+
+<div id="login-section">
+    <h2 style="color: var(--pl-yellow); margin-top: 0;">内部代号验证</h2>
+    <div class="input-group">
+        <label>操作员代号 (OPERATOR NAME)</label>
+        <input type="text" id="username" placeholder="请输入你的代号...">
+    </div>
+    <button class="btn-enter" onclick="startSystem()">进入系统</button>
+</div>
+
+<div id="main-section">
+    <div style="text-align: center; margin-top: 30px;">
+        <h1 style="letter-spacing: 5px; margin-bottom: 5px;">EMPEROR LIVE</h1>
+        <p style="color: var(--pl-yellow);">2026.05.04 | 龙门中央广场</p>
+    </div>
+
+    <div class="ticket-card">
+        <div class="ticket-options">
+            <label class="option active" onclick="selectOpt(this, '内场票')">
+                <span>🔥 内场票 (ARENA)</span> <span class="price">1500 LMD</span>
+            </label>
+            <label class="option" onclick="selectOpt(this, '看台票')">
+                <span>🏟️ 看台票 (STAND)</span> <span class="price">1000 LMD</span>
+            </label>
+            <label class="option" onclick="selectOpt(this, '挂壁票')">
+                <span>🧗 挂壁票 (CHEAP)</span> <span class="price">600 LMD</span>
+            </label>
+        </div>
+        <div id="countdown">00:00:03</div>
+        <button class="btn-buy" id="buyBtn" onclick="tryBuy()">立即提交抢票申请</button>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width=330 height=86 src="//music.163.com/outchain/player?type=2&id=1436162386&auto=0&height=66"></iframe>
+    </div>
+</div>
+
+<div id="ticket-modal" class="modal">
+    <div id="capture-area">
+        <div class="t-header">CONCERT ADMISSION</div>
+        <div class="t-body">
+            <div class="t-row"><span class="t-label">Holder:</span> <span class="t-val" id="res-user">-</span></div>
+            <div class="t-row"><span class="t-label">Serial:</span> <span class="t-val" id="res-serial">-</span></div>
+            <div class="t-row"><span class="t-label">Date:</span> <span class="t-val">2026.05.04</span></div>
+            <div class="t-row"><span class="t-label">Class:</span> <span class="t-val" id="res-type">-</span></div>
+            <div class="t-seat" id="res-seat">-</div>
+        </div>
+        <div class="t-footer">PENGUIN LOGISTICS OFFICIAL TICKET</div>
+    </div>
+    <div class="controls">
+        <button class="btn-dl" onclick="saveAsImage()">💾 下载PNG票据</button>
+        <button class="btn-exit" onclick="location.reload()">退出系统</button>
+    </div>
+    <p id="dl-tip" style="color: var(--pl-yellow); font-size: 0.8rem; margin-top: 10px;"></p>
+</div>
+
+<div id="fail-modal" class="modal">
+    <div class="fail-card">
+        <div class="fail-icon">⚠️</div>
+        <div class="fail-title">终端处理异常</div>
+        <div class="fail-msg" id="fail-msg">由于瞬间请求量过大，龙门服务器已拒绝你的链接。</div>
+        <button class="btn-retry" onclick="closeFail()">重新连接并尝试</button>
+    </div>
+</div>
+
+<footer>&copy; 2026 PENGUIN LOGISTICS | 操作员: <span id="user-footer">未验证</span></footer>
+
+<script>
+    let currentTicket = "内场票";
+    let timeLeft = 3;
+    let username = "";
+    let randomSerial = "";
+
+    function generateSerial() {
+        return 'PL-' + Math.random().toString(36).substr(2, 4).toUpperCase() + '-' + Math.random().toString(36).substr(2, 4).toUpperCase();
+    }
+
+    function startSystem() {
+        username = document.getElementById('username').value.trim();
+        if(!username) return alert("请填写您的姓名！");
+        randomSerial = generateSerial();
+        document.getElementById('login-section').style.display = 'none';
+        document.getElementById('main-section').style.display = 'flex';
+        document.getElementById('user-footer').innerText = username;
+        startTimer();
+        startDanmaku();
+    }
+
+    function selectOpt(el, name) {
+        document.querySelectorAll('.option').forEach(o => o.classList.remove('active'));
+        el.classList.add('active');
+        currentTicket = name;
+    }
+
+    function startTimer() {
+        const t = setInterval(() => {
+            timeLeft--;
+            if(timeLeft <= 0) {
+                clearInterval(t);
+                document.getElementById('countdown').innerText = "OPEN FOR SALE";
+                document.getElementById('countdown').style.color = "var(--pl-green)";
+            } else { document.getElementById('countdown').innerText = `00:00:0${timeLeft}`; }
+        }, 1000);
+    }
+
+    function tryBuy() {
+        if(timeLeft > 0) return;
+        const btn = document.getElementById('buyBtn');
+        btn.innerText = "正在链接企鹅物流核心服务器...";
+        btn.disabled = true;
+
+        setTimeout(() => { 
+            // 90% 成功，10% 失败
+            if (Math.random() > 0.1) {
+                showTicket();
+            } else {
+                showFail();
+            }
+        }, 1200);
+    }
+
+    function showFail() {
+        const msgs = [
+            "错误 404：刚才服务器不小心炸了，再试试？",
+            "链路异常：整合运动干扰了信号发射塔，连接已中断。",
+            "手慢了！票已在 0.001s 内被罗德岛包场，请重新排队。",
+            "龙门近卫局警告：检测到非法抢票插件，已拦截当前请求。"
+        ];
+        document.getElementById('fail-msg').innerText = msgs[Math.floor(Math.random()*msgs.length)];
+        document.getElementById('fail-modal').style.display = 'flex';
+    }
+
+    function closeFail() {
+        document.getElementById('fail-modal').style.display = 'none';
+        const btn = document.getElementById('buyBtn');
+        btn.disabled = false;
+        btn.innerText = "重新提交抢票申请";
+    }
+
+    function generateRandomSeat(type) {
+        if (type === "内场票") {
+            return `A${Math.floor(Math.random()*5)+1}区 ${Math.floor(Math.random()*10)+1}排 ${Math.floor(Math.random()*30)+1}座`;
+        } else if (type === "看台票") {
+            return `${["B","C","D"][Math.floor(Math.random()*3)]}看台 ${Math.floor(Math.random()*20)+11}排 ${Math.floor(Math.random()*50)+1}座`;
+        } else {
+            const low = ["排风管 03号挂钩", "大屏幕后方脚手架", "三楼VIP室外挂机", "场外喷泉池台阶"];
+            return low[Math.floor(Math.random()*low.length)];
+        }
+    }
+
+    function showTicket() {
+        document.getElementById('res-user').innerText = username;
+        document.getElementById('res-serial').innerText = randomSerial;
+        document.getElementById('res-type').innerText = currentTicket;
+        document.getElementById('res-seat').innerText = generateRandomSeat(currentTicket);
+        document.getElementById('ticket-modal').style.display = 'flex';
+    }
+
+    function saveAsImage() {
+        const area = document.getElementById('capture-area');
+        const tip = document.getElementById('dl-tip');
+        tip.innerText = "正在生成票据...";
+        html2canvas(area, { backgroundColor: "#1a1a1a", scale: 2 }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `大帝演唱会_${username}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            tip.innerText = "图片已保存！";
+        });
+    }
+
+    function startDanmaku() {
+        const qs = ["大帝牛逼！", "别抢了给我留一张", "序列码已失效？", "阿能别炸服务器了！", "5月4日不见不散","又是陪跑的一天", "这成功率怎么这么高？", "序列码已锁定！", "求内部人员帮我拿一张票", "5月4日见！", "内场票还有吗？","2026.5.4不见不散", "大帝！大帝！", "序列号已锁定", "别挤了要炸了", "这beat太顶了", "我抢到内场了！","要命谁也别和我抢","已经拜托全家帮忙抢票，希望抢到啊啊啊啊啊啊——","愿教宗赐我一张票，我愿意献祭一年份的甜品","阿戈尔最新科技一定能帮我抢到吧，会赢的会赢的TT","鲤氏能不能完成我的委托……","羡慕企鹅物流合作伙伴，我看到好多人晒赠票了","黄牛粉牛不得house（怒）","龙门住宿超级贵，都别来，避雷！"];
+        setInterval(() => {
+            const d = document.createElement('div');
+            d.className = 'danmaku';
+            d.innerText = qs[Math.floor(Math.random()*qs.length)];
+            d.style.top = (Math.random()*70 + 10) + '%';
+            d.style.left = '100%';
+            document.body.appendChild(d);
+            let p = 100;
+            const m = setInterval(() => {
+                p -= 0.35; d.style.left = p + '%';
+                if(p < -25) { clearInterval(m); d.remove(); }
+            }, 20);
+        }, 1500);
+    }
+</script>
+
+</body>
+</html>
